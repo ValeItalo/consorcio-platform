@@ -18,18 +18,40 @@ auditoria.
 
 ## 4. Features (histórias de usuário)
 
-- F1. Como administradora, quero cadastrar grupos e cotas.
-- F2. Como consorciado, quero ver minhas parcelas e emitir o slip.
-- F3. Como consorciado, quero ofertar um lance na assembleia.
-- F4. Como administradora, quero apurar a contemplação por
-  sorteio ou maior lance.
-- F5. Como consorciado, quero consultar o extrato da minha cota.
+### Fase 1 (PoC)
 
-## 5. Métricas de sucesso
+- F1. Como administradora, quero cadastrar grupos (tamanho,
+  crédito, regras) e suas cotas com consorciados.
+- F2. Como administradora, quero apurar a contemplação por sorteio
+  com base no resultado da Loteria Federal, respeitando o fundo
+  disponível do grupo.
+
+### Fase 2
+
+- F3. Como consorciado, quero ofertar um lance livre na assembleia.
+- F4. Como administradora, quero apurar a contemplação por lance.
+
+### Fase 3
+
+- F5. Como consorciado, quero ver minhas parcelas e emitir o slip.
+- F6. Como consorciado, quero consultar o extrato da minha cota.
+- F7. Lance fixo.
+
+## 5. Regras de negócio (princípios)
+
+- Regras variam por grupo e são parametrizáveis (modalidades
+  permitidas, ordem de processamento, desempate, aproximação do
+  sorteio).
+- Cota contemplada ou inadimplente não participa.
+- Total contemplado limitado ao fundo disponível.
+- Contemplação não equivale a crédito liberado.
+
+## 6. Métricas de sucesso
 
 - Apuração correta e reproduzível
 - Nenhuma cota contemplada duas vezes
 
-## 6. Fora do escopo
+## 7. Fora do escopo
 
-Seguros, financiamento, taxas e fundo de reserva reais.
+Seguros, financiamento, taxas e fundo de reserva reais. Dados
+reais: a PoC usa grupo e consorciados fictícios.
