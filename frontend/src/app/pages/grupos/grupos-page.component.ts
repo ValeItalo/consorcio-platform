@@ -2,7 +2,7 @@ import { CommonModule, CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { concatMap, from, lastValueFrom, toArray } from 'rxjs';
+import { concatMap, from, lastValueFrom, of, switchMap, toArray } from 'rxjs';
 import {
   CriarGrupoRequest,
   Grupo,
@@ -76,8 +76,8 @@ export class GruposPageComponent implements OnInit {
   nome = '';
   tamanho = 15;
   valorCredito = 5000;
-  fundoDisponivel = 0;
-  preencherCotasAutomaticamente = false;
+  fundoDisponivel = 15000;
+  preencherCotasAutomaticamente = true;
   readonly estrategiaFixa: TipoEstrategiaAproximacao = 'ALTERNADA_CIRCULAR';
 
   ngOnInit(): void {
@@ -100,29 +100,69 @@ export class GruposPageComponent implements OnInit {
   }
 
   alternarFormulario(): void {
-    this.mostrarFormulario.update((v) => !v);
+    const vaiAbrir = !this.mostrarFormulario();
+    this.mostrarFormulario.set(vaiAbrir);
     this.erro.set(null);
     this.sucesso.set(null);
     this.mostrarInfoEstrategia.set(false);
+    if (vaiAbrir) {
+      this.aplicarPadraoNovoGrupo();
+    }
+  }
+
+  aoMudarTamanho(): void {
+    const qtd = Math.max(2, Math.min(9999, Number(this.tamanho) || 15));
+    this.fundoDisponivel = this.calcularFundoSugerido(qtd, Number(this.valorCredito) || 5000);
   }
 
   preencherComExemplo(): void {
     const qtd = Math.max(2, Math.min(9999, Number(this.tamanho) || 15));
     this.tamanho = qtd;
-    this.nome = `Grupo Exemplo — ${qtd} Cotas`;
+    this.nome = this.gerarProximoNomeGrupo();
     this.valorCredito = 5000;
-    this.fundoDisponivel = 15000;
+    this.fundoDisponivel = this.calcularFundoSugerido(qtd, this.valorCredito);
     this.preencherCotasAutomaticamente = true;
     this.erro.set(null);
+    const qtdInadimplentes = this.escolherNumerosInadimplentes(Math.min(qtd, 100)).size;
     this.sucesso.set(
-      `Campos preenchidos para ${qtd} cotas. Clique em "Criar grupo" para gerar o grupo e cadastrar as ${qtd} cotas automaticamente.`
+      `"${this.nome}" pronto com ${qtd} cotas (${qtdInadimplentes} inadimplentes) e fundo de R$ ${this.fundoDisponivel.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}. Clique em "Criar grupo".`
     );
+  }
+
+  private aplicarPadraoNovoGrupo(): void {
+    this.tamanho = 15;
+    this.valorCredito = 5000;
+    this.nome = this.gerarProximoNomeGrupo();
+    this.fundoDisponivel = this.calcularFundoSugerido(this.tamanho, this.valorCredito);
+    this.preencherCotasAutomaticamente = true;
+  }
+
+  private gerarProximoNomeGrupo(): string {
+    const proximo = this.grupos().length + 1;
+    return `Grupo ${String(proximo).padStart(2, '0')}`;
+  }
+
+  private calcularFundoSugerido(qtdCotas: number, credito: number): number {
+    const contemplacoes = Math.max(2, Math.min(5, Math.floor(qtdCotas / 5)));
+    return contemplacoes * credito;
+  }
+
+  private escolherNumerosInadimplentes(totalCotas: number): Set<number> {
+    if (totalCotas < 4) return new Set();
+    const alvo = Math.min(3, Math.floor(totalCotas / 3));
+    const passo = Math.max(2, Math.floor(totalCotas / (alvo + 1)));
+    const numeros = new Set<number>();
+    for (let i = 1; i <= alvo; i++) {
+      const n = Math.min(totalCotas - 1, i * passo + 1);
+      numeros.add(n);
+    }
+    return numeros;
   }
 
   async criarGrupo(): Promise<void> {
     const qtdCotas = Number(this.tamanho);
     const payload: CriarGrupoRequest = {
-      nome: this.nome.trim(),
+      nome: this.nome.trim() || this.gerarProximoNomeGrupo(),
       tamanho: qtdCotas,
       valorCredito: Number(this.valorCredito),
       fundoDisponivel: Number(this.fundoDisponivel),
@@ -141,16 +181,25 @@ export class GruposPageComponent implements OnInit {
 
       if (this.preencherCotasAutomaticamente) {
         const limiteAuto = Math.min(qtdCotas, 100);
+        const inadimplentes = this.escolherNumerosInadimplentes(limiteAuto);
         this.progressoCotas.set(`Cadastrando ${limiteAuto} cotas de exemplo...`);
         const numeros = Array.from({ length: limiteAuto }, (_, i) => i + 1);
 
         await lastValueFrom(
           from(numeros).pipe(
             concatMap((numero) =>
-              this.api.criarCota(criado.id, {
-                numero,
-                consorciado: this.gerarConsorciadoExemplo(numero),
-              })
+              this.api
+                .criarCota(criado.id, {
+                  numero,
+                  consorciado: this.gerarConsorciadoExemplo(numero),
+                })
+                .pipe(
+                  switchMap((cotaCriada) =>
+                    inadimplentes.has(numero)
+                      ? this.api.alterarSituacaoCota(criado.id, numero, 'INADIMPLENTE')
+                      : of(cotaCriada)
+                  )
+                )
             ),
             toArray()
           )
@@ -162,7 +211,6 @@ export class GruposPageComponent implements OnInit {
         : '';
       this.sucesso.set(`Grupo "${criado.nome}" criado${msgAuto}.`);
       this.nome = '';
-      this.preencherCotasAutomaticamente = false;
       this.progressoCotas.set(null);
       this.mostrarFormulario.set(false);
       this.salvando.set(false);
