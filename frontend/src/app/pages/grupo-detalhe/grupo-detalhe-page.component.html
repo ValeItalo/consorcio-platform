@@ -32,7 +32,7 @@
 
     <form class="fundo-form" (ngSubmit)="atualizarFundo()">
       <div class="field">
-        <label for="novoFundo">Fundo disponível (R$)</label>
+        <label for="novoFundo">Saldo do fundo comum (R$)</label>
         <div class="inline-control">
           <input
             id="novoFundo"
@@ -47,6 +47,7 @@
             {{ salvandoFundo() ? 'Salvando...' : 'Ajustar' }}
           </button>
         </div>
+        <small class="field-hint">Simulação manual da arrecadação de parcelas antes da assembleia.</small>
       </div>
     </form>
   </section>

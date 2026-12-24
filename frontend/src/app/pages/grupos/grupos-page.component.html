@@ -75,7 +75,7 @@
           />
         </div>
         <div class="field">
-          <label for="fundoDisponivel">Fundo disponível inicial (R$)</label>
+          <label for="fundoDisponivel">Saldo inicial do fundo comum (R$)</label>
           <input
             id="fundoDisponivel"
             name="fundoDisponivel"
@@ -85,6 +85,9 @@
             [(ngModel)]="fundoDisponivel"
             required
           />
+          <small class="field-hint">
+            Na prática nasce em R$ 0,00 e cresce com as parcelas; informe um saldo se quiser simular uma assembleia agora.
+          </small>
         </div>
         <div class="field">
           <label for="estrategia">Estratégia de aproximação</label>
@@ -140,7 +143,7 @@
             <th>Grupo</th>
             <th>Tamanho</th>
             <th>Crédito</th>
-            <th>Fundo disponível</th>
+            <th>Fundo comum</th>
             <th>Estratégia</th>
             <th>Modalidades</th>
             <th></th>

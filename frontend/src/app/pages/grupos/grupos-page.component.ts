@@ -37,7 +37,7 @@ export class GruposPageComponent implements OnInit {
   nome = '';
   tamanho = 500;
   valorCredito = 5000;
-  fundoDisponivel = 10000;
+  fundoDisponivel = 0;
   estrategiaAproximacao: TipoEstrategiaAproximacao = 'ALTERNADA_CIMA_PRIMEIRO';
   modalidadeSorteio = true;
   modalidadeLanceLivre = false;
