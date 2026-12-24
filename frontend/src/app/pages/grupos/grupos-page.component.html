@@ -35,9 +35,30 @@
 
 @if (mostrarFormulario()) {
   <section class="card form-card">
-    <h2>Novo Grupo</h2>
+    <div class="form-card-head">
+      <div>
+        <h2>Novo Grupo</h2>
+        <p class="muted">Defina a quantidade de cotas e clique em "Preencher com exemplo" para gerar tudo automaticamente.</p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="preencherComExemplo()">
+        Preencher com exemplo
+      </button>
+    </div>
+
     <form (ngSubmit)="criarGrupo()">
       <div class="form-grid">
+        <div class="field">
+          <label for="tamanho">Quantidade de cotas (2 a 9999)</label>
+          <input
+            id="tamanho"
+            name="tamanho"
+            type="number"
+            min="2"
+            max="9999"
+            [(ngModel)]="tamanho"
+            required
+          />
+        </div>
         <div class="field">
           <label for="nome">Nome do grupo</label>
           <input
@@ -47,18 +68,6 @@
             [(ngModel)]="nome"
             placeholder="Ex.: Grupo Automóveis 001"
             maxlength="100"
-            required
-          />
-        </div>
-        <div class="field">
-          <label for="tamanho">Tamanho (2 a 9999 cotas)</label>
-          <input
-            id="tamanho"
-            name="tamanho"
-            type="number"
-            min="2"
-            max="9999"
-            [(ngModel)]="tamanho"
             required
           />
         </div>
@@ -89,35 +98,65 @@
             Na prática nasce em R$ 0,00 e cresce com as parcelas; informe um saldo se quiser simular uma assembleia agora.
           </small>
         </div>
-        <div class="field">
-          <label for="estrategia">Estratégia de aproximação</label>
-          <select id="estrategia" name="estrategia" [(ngModel)]="estrategiaAproximacao">
-            <option value="ALTERNADA_CIRCULAR">Alternada circular (dá a volta)</option>
-            <option value="ALTERNADA_CIMA_PRIMEIRO">Alternada (cima primeiro)</option>
-            <option value="SUPERIOR_DEPOIS_INFERIOR">Superior depois inferior</option>
-          </select>
+      </div>
+
+      <div class="estrategia-box">
+        <div class="estrategia-row">
+          <span class="checkbox-title">Estratégia de contemplação:</span>
+          <span class="badge badge-info">Superior e depois inferior</span>
+          <button
+            type="button"
+            class="info-btn"
+            aria-label="Como funciona a estratégia de contemplação"
+            title="Clique para ver como funciona"
+            (click)="mostrarInfoEstrategia.set(!mostrarInfoEstrategia())"
+          >
+            i
+          </button>
         </div>
+        @if (mostrarInfoEstrategia()) {
+          <p class="info-popover">
+            Quando a cota sorteada estiver inadimplente ou já contemplada, o sistema busca a próxima cota apta
+            alternando primeiro para a imediatamente <strong>superior (+1)</strong> e depois para a
+            <strong>inferior (-1)</strong>, seguindo +2, -2 e assim por diante, dando a volta no grupo
+            (após a última cota, continua na cota #1).
+          </p>
+        }
       </div>
 
       <div class="checkbox-row">
-        <span class="checkbox-title">Modalidades permitidas:</span>
+        <span class="checkbox-title">Modalidades:</span>
         <label class="checkbox-item">
-          <input type="checkbox" name="modSorteio" [(ngModel)]="modalidadeSorteio" />
-          SORTEIO
+          <input type="checkbox" checked disabled />
+          <strong>SORTEIO</strong>
+          <span class="badge badge-success">Ativo</span>
         </label>
-        <label class="checkbox-item">
-          <input type="checkbox" name="modLanceLivre" [(ngModel)]="modalidadeLanceLivre" />
-          LANCE_LIVRE <span class="muted">(Fase 2)</span>
+        <label class="checkbox-item disabled-item">
+          <input type="checkbox" disabled />
+          LANCE LIVRE
+          <span class="badge badge-warning">Em construção</span>
         </label>
+        <label class="checkbox-item disabled-item">
+          <input type="checkbox" disabled />
+          LANCE FIXO
+          <span class="badge badge-warning">Em construção</span>
+        </label>
+      </div>
+
+      <div class="auto-cotas-row">
         <label class="checkbox-item">
-          <input type="checkbox" name="modLanceFixo" [(ngModel)]="modalidadeLanceFixo" />
-          LANCE_FIXO <span class="muted">(Fase 3)</span>
+          <input
+            type="checkbox"
+            name="preencherCotasAuto"
+            [(ngModel)]="preencherCotasAutomaticamente"
+          />
+          Cadastrar automaticamente {{ tamanho > 100 ? 100 : tamanho }} cotas de exemplo ao criar o grupo
         </label>
       </div>
 
       <div class="form-actions">
         <button type="submit" class="btn btn-primary" [disabled]="salvando()">
-          {{ salvando() ? 'Criando...' : 'Criar grupo' }}
+          {{ progressoCotas() ?? (salvando() ? 'Criando...' : 'Criar grupo') }}
         </button>
         <button type="button" class="btn btn-secondary" (click)="alternarFormulario()">
           Cancelar
@@ -145,8 +184,8 @@
             <th>Tamanho</th>
             <th>Crédito</th>
             <th>Fundo comum</th>
-            <th>Estratégia</th>
-            <th>Modalidades</th>
+            <th>Estratégia de contemplação</th>
+            <th>Modalidade</th>
             <th></th>
           </tr>
         </thead>
@@ -163,12 +202,10 @@
                   {{ grupo.fundoDisponivel | currency: 'BRL' }}
                 </span>
               </td>
-              <td>{{ rotuloEstrategia(grupo.estrategiaAproximacao) }}</td>
+              <td>{{ rotuloEstrategia() }}</td>
               <td>
                 <div class="badges-inline">
-                  @for (mod of grupo.modalidadesPermitidas; track mod) {
-                    <span class="badge badge-info">{{ mod }}</span>
-                  }
+                  <span class="badge badge-info">SORTEIO</span>
                 </div>
               </td>
               <td class="col-action">

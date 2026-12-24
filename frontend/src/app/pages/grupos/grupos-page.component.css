@@ -45,9 +45,75 @@
   margin-bottom: 20px;
 }
 
+.form-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
 .form-card h2 {
-  margin: 0 0 16px;
+  margin: 0 0 4px;
   font-size: 1.15rem;
+}
+
+.form-card-head p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.estrategia-box {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.estrategia-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--primary);
+  background: #fff;
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.info-btn:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.info-popover {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.disabled-item {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.auto-cotas-row {
+  margin-top: 14px;
 }
 
 .checkbox-row {

@@ -23,11 +23,28 @@
       <div class="meta-row">
         <span class="badge badge-neutral">Tamanho: {{ g.tamanho }} cotas</span>
         <span class="badge badge-info">Crédito: {{ g.valorCredito | currency: 'BRL' }}</span>
-        <span class="badge badge-neutral">{{ rotuloEstrategia(g.estrategiaAproximacao) }}</span>
-        @for (mod of g.modalidadesPermitidas; track mod) {
-          <span class="badge badge-success">{{ mod }}</span>
-        }
+        <span class="badge badge-neutral">
+          Estratégia de contemplação: {{ rotuloEstrategia() }}
+        </span>
+        <button
+          type="button"
+          class="info-btn"
+          aria-label="Como funciona a estratégia de contemplação"
+          title="Clique para ver como funciona"
+          (click)="mostrarInfoEstrategia.set(!mostrarInfoEstrategia())"
+        >
+          i
+        </button>
+        <span class="badge badge-success">SORTEIO</span>
       </div>
+      @if (mostrarInfoEstrategia()) {
+        <p class="info-popover">
+          Quando a cota sorteada estiver inadimplente ou já contemplada, o sistema busca a próxima cota apta
+          alternando primeiro para a imediatamente <strong>superior (+1)</strong> e depois para a
+          <strong>inferior (-1)</strong>, seguindo +2, -2 e assim por diante, dando a volta no grupo
+          (após a última cota, continua na cota #1).
+        </p>
+      }
     </div>
 
     <form class="fundo-form" (ngSubmit)="atualizarFundo()">

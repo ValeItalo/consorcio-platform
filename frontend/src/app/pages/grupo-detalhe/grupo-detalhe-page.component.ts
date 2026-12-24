@@ -33,6 +33,7 @@ export class GrupoDetalhePageComponent implements OnInit {
   readonly carregando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly sucesso = signal<string | null>(null);
+  readonly mostrarInfoEstrategia = signal(false);
 
   novoFundo = 0;
   readonly salvandoFundo = signal(false);
@@ -277,10 +278,8 @@ export class GrupoDetalhePageComponent implements OnInit {
     return 'cota-chip apta';
   }
 
-  rotuloEstrategia(estrategia: string): string {
-    if (estrategia === 'ALTERNADA_CIRCULAR') return 'Alternada circular (dá a volta)';
-    if (estrategia === 'ALTERNADA_CIMA_PRIMEIRO') return 'Alternada (cima primeiro)';
-    return 'Superior depois inferior';
+  rotuloEstrategia(): string {
+    return 'Superior e depois inferior';
   }
 
   formatarPremio(numero: number): string {
