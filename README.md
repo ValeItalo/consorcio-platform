@@ -6,9 +6,12 @@ O consorciado acompanha parcelas, lances e contemplação da sua cota.
 
 ## Status
 
-MVP da **Fase 1** concluído (cadastro de grupos e cotas; apuração por sorteio
-com auditoria imutável e verificação de reprodutibilidade + interface web
-Angular 19), construído com Spec-Driven Development (SDD) e TDD.
+MVP da **Fase 1** concluído e publicado (cadastro de grupos e cotas; apuração
+por sorteio com auditoria imutável e verificação de reprodutibilidade +
+interface web Angular 19), construído com Spec-Driven Development (SDD) e TDD.
+
+- **Demo online (Netlify):** https://consorcio-platform-lab.netlify.app
+- **API REST (Render):** https://consorcio-platform.onrender.com/api/grupos
 
 ## Documentação
 
