@@ -37,6 +37,11 @@ auditoria.
 - F6. Como consorciado, quero consultar o extrato da minha cota.
 - F7. Lance fixo.
 
+### Futuro (fora da PoC atual)
+
+- F8. Como consorciado, quero que um assistente me explique, em
+  linguagem simples, por que minha cota foi ou não contemplada.
+
 ## 5. Regras de negócio (princípios)
 
 - Regras variam por grupo e são parametrizáveis (modalidades
@@ -45,6 +50,9 @@ auditoria.
 - Cota contemplada ou inadimplente não participa.
 - Total contemplado limitado ao fundo disponível.
 - Contemplação não equivale a crédito liberado.
+- A IA nunca decide a contemplação: a apuração é sempre
+  determinística (regras e testes). A IA só explica o resultado,
+  lendo o registro de auditoria.
 
 ## 6. Métricas de sucesso
 
@@ -55,3 +63,4 @@ auditoria.
 
 Seguros, financiamento, taxas e fundo de reserva reais. Dados
 reais: a PoC usa grupo e consorciados fictícios.
+Assistente de IA (F8): planejado para depois da Fase 3.
