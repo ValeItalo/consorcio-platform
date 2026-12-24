@@ -23,7 +23,7 @@ class ApuradorSorteioTest {
         ResultadoApuracao resultado = apurador.apurar(entrada);
 
         // Then
-        assertThat(resultado.versaoRegras()).isEqualTo("1");
+        assertThat(resultado.versaoRegras()).isEqualTo("2");
         assertThat(resultado.resultado()).isEqualTo(TipoResultadoApuracao.CONTEMPLADA);
         assertThat(resultado.motivo()).isNull();
         assertThat(resultado.cotaSorteada()).isEqualTo(300);
@@ -324,6 +324,50 @@ class ApuradorSorteioTest {
                 .isEqualTo(new PassoApuracao(300, ResultadoPasso.PULADA, MotivoPulo.JA_CONTEMPLADA));
     }
 
+    @Test
+    void circular_sorteadaNoTeto10Contemplada_daAVoltaEContempla1() {
+        // Given
+        List<CotaParticipante> cotas = todasAptasComAlteracoes(10, Map.of(
+                10, new CotaParticipante(10, SituacaoCotaDominio.ADIMPLENTE, true)
+        ));
+        EntradaApuracao entrada = entradaBase(10, "10000.00", TipoEstrategiaAproximacao.ALTERNADA_CIRCULAR,
+                List.of("00010", "00000", "00000", "00000", "00000"), cotas);
+
+        // When
+        ResultadoApuracao resultado = apurador.apurar(entrada);
+
+        // Then
+        assertThat(resultado.cotaSorteada()).isEqualTo(10);
+        assertThat(resultado.cotaContemplada()).isEqualTo(1);
+        assertThat(resultado.passos()).containsExactly(
+                new PassoApuracao(10, ResultadoPasso.PULADA, MotivoPulo.JA_CONTEMPLADA),
+                new PassoApuracao(1, ResultadoPasso.APTA, null)
+        );
+    }
+
+    @Test
+    void circular_sorteada1E2Indisponiveis_daAVoltaEContempla10() {
+        // Given
+        List<CotaParticipante> cotas = todasAptasComAlteracoes(10, Map.of(
+                1, new CotaParticipante(1, SituacaoCotaDominio.ADIMPLENTE, true),
+                2, new CotaParticipante(2, SituacaoCotaDominio.INADIMPLENTE, false)
+        ));
+        EntradaApuracao entrada = entradaBase(10, "10000.00", TipoEstrategiaAproximacao.ALTERNADA_CIRCULAR,
+                List.of("00001", "00000", "00000", "00000", "00000"), cotas);
+
+        // When
+        ResultadoApuracao resultado = apurador.apurar(entrada);
+
+        // Then
+        assertThat(resultado.cotaSorteada()).isEqualTo(1);
+        assertThat(resultado.cotaContemplada()).isEqualTo(10);
+        assertThat(resultado.passos()).containsExactly(
+                new PassoApuracao(1, ResultadoPasso.PULADA, MotivoPulo.JA_CONTEMPLADA),
+                new PassoApuracao(2, ResultadoPasso.PULADA, MotivoPulo.INADIMPLENTE),
+                new PassoApuracao(10, ResultadoPasso.APTA, null)
+        );
+    }
+
     private static EntradaApuracao entradaBase(
             int tamanho,
             String fundoDisponivel,
@@ -341,17 +385,8 @@ class ApuradorSorteioTest {
     }
 
     private static List<String> premiosParaCota500(int cota) {
-        int valor = cota == 500 ? 0 : cota;
-        int centena = (valor / 100) % 10;
-        int dezena = (valor / 10) % 10;
-        int unidade = valor % 10;
-        return List.of(
-                "0000" + centena,
-                "0000" + dezena,
-                "0000" + unidade,
-                "00000",
-                "00000"
-        );
+        String primeiro = String.format("%05d", cota == 500 ? 0 : cota);
+        return List.of(primeiro, "00000", "00000", "00000", "00000");
     }
 
     private static List<CotaParticipante> todasAptas(int tamanho) {

@@ -10,6 +10,8 @@ public record ResultadoApuracao(
         MotivoSemContemplacao motivo,
         int numeroFormado,
         int cotaSorteada,
+        int premioUtilizado,
+        int limiteFaixaJusta,
         Integer cotaContemplada,
         BigDecimal creditoContemplado,
         BigDecimal fundoAnterior,

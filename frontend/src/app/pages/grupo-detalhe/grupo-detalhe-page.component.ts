@@ -276,4 +276,30 @@ export class GrupoDetalhePageComponent implements OnInit {
     if (cota.situacao === 'INADIMPLENTE') return 'cota-chip inadimplente';
     return 'cota-chip apta';
   }
+
+  rotuloEstrategia(estrategia: string): string {
+    if (estrategia === 'ALTERNADA_CIRCULAR') return 'Alternada circular (dá a volta)';
+    if (estrategia === 'ALTERNADA_CIMA_PRIMEIRO') return 'Alternada (cima primeiro)';
+    return 'Superior depois inferior';
+  }
+
+  formatarPremio(numero: number): string {
+    return String(numero).padStart(5, '0');
+  }
+
+  explicarCalculo(res: AssembleiaDetalhe, tamanho: number): string {
+    const premioStr = String(res.numeroFormado).padStart(5, '0');
+    const resto = res.numeroFormado % tamanho;
+    const bilhetesPorCota = Math.floor(res.limiteFaixaJusta / tamanho);
+    const chancePct = (100 / tamanho).toFixed(2).replace('.', ',');
+    const descarte =
+      res.premioUtilizado > 1
+        ? `${res.premioUtilizado - 1} prêmio(s) anterior(es) caíram na faixa excluída (≥ ${res.limiteFaixaJusta}) e foram descartados. `
+        : '';
+    const conta =
+      resto === 0
+        ? `${premioStr} mod ${tamanho} = 0 → Cota #${tamanho}`
+        : `${premioStr} mod ${tamanho} = ${resto} → Cota #${res.cotaSorteada}`;
+    return `${descarte}${res.premioUtilizado}º prêmio (${premioStr}) aceito na faixa justa (00000 a ${res.limiteFaixaJusta - 1}): ${conta}. Cada cota possui exatamente ${bilhetesPorCota.toLocaleString('pt-BR')} bilhetes válidos (${chancePct}% de chance igual para todos).`;
+  }
 }

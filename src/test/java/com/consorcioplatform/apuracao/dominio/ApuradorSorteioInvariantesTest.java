@@ -70,9 +70,11 @@ class ApuradorSorteioInvariantesTest {
                 assertThat(resultado.fundoRestante()).isEqualByComparingTo(resultado.fundoAnterior());
             }
 
-            EstrategiaAproximacao implEstrategia = estrategia == TipoEstrategiaAproximacao.ALTERNADA_CIMA_PRIMEIRO
-                    ? new AproximacaoAlternadaCimaPrimeiro()
-                    : new AproximacaoSuperiorDepoisInferior();
+            EstrategiaAproximacao implEstrategia = switch (estrategia) {
+                case ALTERNADA_CIRCULAR -> new AproximacaoAlternadaCircular();
+                case ALTERNADA_CIMA_PRIMEIRO -> new AproximacaoAlternadaCimaPrimeiro();
+                case SUPERIOR_DEPOIS_INFERIOR -> new AproximacaoSuperiorDepoisInferior();
+            };
             List<Integer> ordemEsperada = implEstrategia.ordemDeExame(resultado.cotaSorteada(), tamanho);
             List<Integer> cotasNosPassos = resultado.passos().stream().map(PassoApuracao::cota).toList();
             Set<Integer> cotasUnicas = new HashSet<>(cotasNosPassos);

@@ -38,7 +38,7 @@ export class GruposPageComponent implements OnInit {
   tamanho = 10;
   valorCredito = 5000;
   fundoDisponivel = 0;
-  estrategiaAproximacao: TipoEstrategiaAproximacao = 'ALTERNADA_CIMA_PRIMEIRO';
+  estrategiaAproximacao: TipoEstrategiaAproximacao = 'ALTERNADA_CIRCULAR';
   modalidadeSorteio = true;
   modalidadeLanceLivre = false;
   modalidadeLanceFixo = false;
@@ -103,8 +103,8 @@ export class GruposPageComponent implements OnInit {
   }
 
   rotuloEstrategia(estrategia: TipoEstrategiaAproximacao): string {
-    return estrategia === 'ALTERNADA_CIMA_PRIMEIRO'
-      ? 'Alternada (cima primeiro)'
-      : 'Superior depois inferior';
+    if (estrategia === 'ALTERNADA_CIRCULAR') return 'Alternada circular (dá a volta)';
+    if (estrategia === 'ALTERNADA_CIMA_PRIMEIRO') return 'Alternada (cima primeiro)';
+    return 'Superior depois inferior';
   }
 }

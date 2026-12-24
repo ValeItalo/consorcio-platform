@@ -5,6 +5,7 @@ import java.util.regex.Pattern;
 
 public class FormadorDeCotaSorteada {
 
+    public static final int UNIVERSO_LOTERIA = 100_000;
     private static final int TAMANHO_MINIMO = 2;
     private static final int TAMANHO_MAXIMO = 9999;
     private static final int QUANTIDADE_PREMIOS = 5;
@@ -14,19 +15,32 @@ public class FormadorDeCotaSorteada {
         validarTamanho(tamanho);
         validarPremios(premios);
 
-        int quantidadeDigitos = Integer.toString(tamanho).length();
-        StringBuilder digitos = new StringBuilder(quantidadeDigitos);
-        for (int i = 0; i < quantidadeDigitos; i++) {
-            String premio = premios.get(i);
-            digitos.append(premio.charAt(premio.length() - 1));
+        int limiteFaixaJusta = (UNIVERSO_LOTERIA / tamanho) * tamanho;
+
+        for (int i = 0; i < QUANTIDADE_PREMIOS; i++) {
+            int valor = Integer.parseInt(premios.get(i));
+            if (valor < limiteFaixaJusta) {
+                return new CotaSorteadaFormada(
+                        valor,
+                        calcularCotaPorModulo(valor, tamanho),
+                        i + 1,
+                        limiteFaixaJusta
+                );
+            }
         }
 
-        int numeroFormado = Integer.parseInt(digitos.toString());
-        int cotaSorteada = numeroFormado == 0
-                ? tamanho
-                : ((numeroFormado - 1) % tamanho) + 1;
+        int valorFallback = Integer.parseInt(premios.get(QUANTIDADE_PREMIOS - 1));
+        return new CotaSorteadaFormada(
+                valorFallback,
+                calcularCotaPorModulo(valorFallback, tamanho),
+                QUANTIDADE_PREMIOS,
+                limiteFaixaJusta
+        );
+    }
 
-        return new CotaSorteadaFormada(numeroFormado, cotaSorteada);
+    private int calcularCotaPorModulo(int valor, int tamanho) {
+        int resto = valor % tamanho;
+        return resto == 0 ? tamanho : resto;
     }
 
     private void validarTamanho(int tamanho) {

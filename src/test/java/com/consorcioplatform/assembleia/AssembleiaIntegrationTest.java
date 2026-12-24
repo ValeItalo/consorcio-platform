@@ -151,16 +151,18 @@ class AssembleiaIntegrationTest {
         mockMvc.perform(post("/api/grupos/{id}/assembleias", grupoId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(corpoAssembleia(1, "2027-01-10",
-                                "[\"54213\",\"87610\",\"02950\",\"11112\",\"99999\"]")))
+                                "[\"54300\",\"87610\",\"02950\",\"11112\",\"99999\"]")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.grupoId").value(grupoId))
                 .andExpect(jsonPath("$.assembleia").value(1))
                 .andExpect(jsonPath("$.dataAssembleia").value("2027-01-10"))
                 .andExpect(jsonPath("$.apuradaEm").isNotEmpty())
-                .andExpect(jsonPath("$.versaoRegras").value("1"))
+                .andExpect(jsonPath("$.versaoRegras").value("2"))
                 .andExpect(jsonPath("$.estrategia").value("ALTERNADA_CIMA_PRIMEIRO"))
-                .andExpect(jsonPath("$.numeroFormado").value(300))
+                .andExpect(jsonPath("$.numeroFormado").value(54300))
                 .andExpect(jsonPath("$.cotaSorteada").value(300))
+                .andExpect(jsonPath("$.premioUtilizado").value(1))
+                .andExpect(jsonPath("$.limiteFaixaJusta").value(100000))
                 .andExpect(jsonPath("$.resultado").value("CONTEMPLADA"))
                 .andExpect(jsonPath("$.motivo").value(nullValue()))
                 .andExpect(jsonPath("$.cotaContemplada").value(300))
@@ -329,7 +331,7 @@ class AssembleiaIntegrationTest {
                 .andExpect(jsonPath("$.reproduziu").value(nullValue()))
                 .andExpect(jsonPath("$.motivo").value("VERSAO_DE_REGRAS_DIFERENTE"))
                 .andExpect(jsonPath("$.versaoGravada").value("0"))
-                .andExpect(jsonPath("$.versaoAtual").value("1"));
+                .andExpect(jsonPath("$.versaoAtual").value("2"));
     }
 
     private String criarGrupo(int tamanho, String credito, String fundo, String modalidadesJson) throws Exception {

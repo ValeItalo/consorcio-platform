@@ -64,7 +64,7 @@ public class DemoDataSeeder implements ApplicationRunner {
                 new BigDecimal("5000.00"),
                 new BigDecimal("15000.00"),
                 Set.of(ModalidadeContemplacao.SORTEIO),
-                TipoEstrategiaAproximacao.ALTERNADA_CIMA_PRIMEIRO,
+                TipoEstrategiaAproximacao.ALTERNADA_CIRCULAR,
                 clock.instant()
         );
         grupoRepository.save(grupoDemo);

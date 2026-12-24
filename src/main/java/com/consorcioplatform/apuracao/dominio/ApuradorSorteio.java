@@ -10,7 +10,7 @@ import java.util.Objects;
 
 public class ApuradorSorteio {
 
-    public static final String VERSAO_REGRAS = "1";
+    public static final String VERSAO_REGRAS = "2";
 
     private final FormadorDeCotaSorteada formador;
     private final Map<TipoEstrategiaAproximacao, EstrategiaAproximacao> estrategias;
@@ -28,6 +28,7 @@ public class ApuradorSorteio {
 
     private static Map<TipoEstrategiaAproximacao, EstrategiaAproximacao> estrategiasPadrao() {
         Map<TipoEstrategiaAproximacao, EstrategiaAproximacao> mapa = new EnumMap<>(TipoEstrategiaAproximacao.class);
+        mapa.put(TipoEstrategiaAproximacao.ALTERNADA_CIRCULAR, new AproximacaoAlternadaCircular());
         mapa.put(TipoEstrategiaAproximacao.ALTERNADA_CIMA_PRIMEIRO, new AproximacaoAlternadaCimaPrimeiro());
         mapa.put(TipoEstrategiaAproximacao.SUPERIOR_DEPOIS_INFERIOR, new AproximacaoSuperiorDepoisInferior());
         return mapa;
@@ -45,6 +46,8 @@ public class ApuradorSorteio {
                     MotivoSemContemplacao.FUNDO_INSUFICIENTE,
                     formada.numeroFormado(),
                     formada.cotaSorteada(),
+                    formada.premioUtilizado(),
+                    formada.limiteFaixaJusta(),
                     null,
                     null,
                     entrada.fundoDisponivel(),
@@ -85,6 +88,8 @@ public class ApuradorSorteio {
                     null,
                     formada.numeroFormado(),
                     formada.cotaSorteada(),
+                    formada.premioUtilizado(),
+                    formada.limiteFaixaJusta(),
                     numero,
                     entrada.valorCredito(),
                     entrada.fundoDisponivel(),
@@ -99,6 +104,8 @@ public class ApuradorSorteio {
                 MotivoSemContemplacao.NENHUMA_COTA_APTA,
                 formada.numeroFormado(),
                 formada.cotaSorteada(),
+                formada.premioUtilizado(),
+                formada.limiteFaixaJusta(),
                 null,
                 null,
                 entrada.fundoDisponivel(),

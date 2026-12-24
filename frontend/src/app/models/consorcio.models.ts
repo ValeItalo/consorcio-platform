@@ -1,6 +1,7 @@
 export type ModalidadeContemplacao = 'SORTEIO' | 'LANCE_LIVRE' | 'LANCE_FIXO';
 
 export type TipoEstrategiaAproximacao =
+  | 'ALTERNADA_CIRCULAR'
   | 'ALTERNADA_CIMA_PRIMEIRO'
   | 'SUPERIOR_DEPOIS_INFERIOR';
 
@@ -78,6 +79,8 @@ export interface AssembleiaDetalhe {
   estrategia: TipoEstrategiaAproximacao;
   numeroFormado: number;
   cotaSorteada: number;
+  premioUtilizado: number;
+  limiteFaixaJusta: number;
   resultado: TipoResultadoApuracao;
   motivo: MotivoSemContemplacao | null;
   cotaContemplada: number | null;
@@ -100,6 +103,8 @@ export interface ResultadoDominioSnapshot {
   motivo: MotivoSemContemplacao | null;
   numeroFormado: number;
   cotaSorteada: number;
+  premioUtilizado: number;
+  limiteFaixaJusta: number;
   cotaContemplada: number | null;
   creditoContemplado: number | null;
   fundoAnterior: number;

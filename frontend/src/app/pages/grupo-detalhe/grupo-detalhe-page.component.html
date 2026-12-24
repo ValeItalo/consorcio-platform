@@ -23,7 +23,7 @@
       <div class="meta-row">
         <span class="badge badge-neutral">Tamanho: {{ g.tamanho }} cotas</span>
         <span class="badge badge-info">Crédito: {{ g.valorCredito | currency: 'BRL' }}</span>
-        <span class="badge badge-neutral">{{ g.estrategiaAproximacao }}</span>
+        <span class="badge badge-neutral">{{ rotuloEstrategia(g.estrategiaAproximacao) }}</span>
         @for (mod of g.modalidadesPermitidas; track mod) {
           <span class="badge badge-success">{{ mod }}</span>
         }
@@ -205,8 +205,8 @@
             </span>
           </div>
           <div class="result-item">
-            <span class="muted">Número formado</span>
-            <strong class="mono">{{ res.numeroFormado }}</strong>
+            <span class="muted">Prêmio usado</span>
+            <strong class="mono">{{ res.premioUtilizado }}º ({{ formatarPremio(res.numeroFormado) }})</strong>
           </div>
           <div class="result-item">
             <span class="muted">Cota sorteada</span>
@@ -226,6 +226,11 @@
               <span class="badge badge-warning">{{ res.motivo }}</span>
             </div>
           }
+        </div>
+
+        <h3>Como a cota sorteada foi calculada (Regra v{{ res.versaoRegras }})</h3>
+        <div class="formula-box">
+          {{ explicarCalculo(res, g.tamanho) }}
         </div>
 
         <h3>Trilha de auditoria (passos da aproximação)</h3>
@@ -344,6 +349,11 @@
               <span class="muted">Fundo</span>
               <strong>{{ det.fundoAnterior | currency: 'BRL' }} → {{ det.fundoRestante | currency: 'BRL' }}</strong>
             </div>
+          </div>
+
+          <h3>Cálculo da cota sorteada (Regra v{{ det.versaoRegras }})</h3>
+          <div class="formula-box">
+            {{ explicarCalculo(det, g.tamanho) }}
           </div>
 
           <h3>Passos registrados (imutáveis)</h3>
