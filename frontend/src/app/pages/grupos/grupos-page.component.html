@@ -1,0 +1,181 @@
+<section class="page-header">
+  <div>
+    <h1>Grupos de Consórcio</h1>
+    <p class="muted">
+      Cadastre grupos fictícios, gerencie cotas e apure contemplações por sorteio com auditoria imutável.
+    </p>
+  </div>
+  <button class="btn btn-primary" (click)="alternarFormulario()">
+    {{ mostrarFormulario() ? 'Fechar formulário' : '+ Novo grupo' }}
+  </button>
+</section>
+
+<section class="stats-grid">
+  <div class="card stat-card">
+    <span class="stat-label">Grupos cadastrados</span>
+    <strong class="stat-value">{{ grupos().length }}</strong>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Fundo disponível total</span>
+    <strong class="stat-value">{{ totalFundo() | currency: 'BRL' }}</strong>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Capacidade total de cotas</span>
+    <strong class="stat-value">{{ totalCapacidadeCotas() }}</strong>
+  </div>
+</section>
+
+@if (erro()) {
+  <div class="alert alert-error">{{ erro() }}</div>
+}
+
+@if (sucesso()) {
+  <div class="alert alert-success">{{ sucesso() }}</div>
+}
+
+@if (mostrarFormulario()) {
+  <section class="card form-card">
+    <h2>Novo Grupo</h2>
+    <form (ngSubmit)="criarGrupo()">
+      <div class="form-grid">
+        <div class="field">
+          <label for="nome">Nome do grupo</label>
+          <input
+            id="nome"
+            name="nome"
+            type="text"
+            [(ngModel)]="nome"
+            placeholder="Ex.: Grupo Automóveis 001"
+            maxlength="100"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="tamanho">Tamanho (2 a 9999 cotas)</label>
+          <input
+            id="tamanho"
+            name="tamanho"
+            type="number"
+            min="2"
+            max="9999"
+            [(ngModel)]="tamanho"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="valorCredito">Valor do crédito (R$)</label>
+          <input
+            id="valorCredito"
+            name="valorCredito"
+            type="number"
+            step="0.01"
+            min="0.01"
+            [(ngModel)]="valorCredito"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="fundoDisponivel">Fundo disponível inicial (R$)</label>
+          <input
+            id="fundoDisponivel"
+            name="fundoDisponivel"
+            type="number"
+            step="0.01"
+            min="0"
+            [(ngModel)]="fundoDisponivel"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="estrategia">Estratégia de aproximação</label>
+          <select id="estrategia" name="estrategia" [(ngModel)]="estrategiaAproximacao">
+            <option value="ALTERNADA_CIMA_PRIMEIRO">Alternada (cima primeiro)</option>
+            <option value="SUPERIOR_DEPOIS_INFERIOR">Superior depois inferior</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <span class="checkbox-title">Modalidades permitidas:</span>
+        <label class="checkbox-item">
+          <input type="checkbox" name="modSorteio" [(ngModel)]="modalidadeSorteio" />
+          SORTEIO
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="modLanceLivre" [(ngModel)]="modalidadeLanceLivre" />
+          LANCE_LIVRE <span class="muted">(Fase 2)</span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="modLanceFixo" [(ngModel)]="modalidadeLanceFixo" />
+          LANCE_FIXO <span class="muted">(Fase 3)</span>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="salvando()">
+          {{ salvando() ? 'Criando...' : 'Criar grupo' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="alternarFormulario()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+<section class="card">
+  @if (carregando()) {
+    <p class="muted">Carregando grupos...</p>
+  } @else if (grupos().length === 0) {
+    <div class="empty-state">
+      <h3>Nenhum grupo cadastrado ainda</h3>
+      <p class="muted">Crie seu primeiro grupo para cadastrar cotas e testar a apuração por sorteio.</p>
+      <button class="btn btn-primary" (click)="mostrarFormulario.set(true)">+ Criar primeiro grupo</button>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Grupo</th>
+            <th>Tamanho</th>
+            <th>Crédito</th>
+            <th>Fundo disponível</th>
+            <th>Estratégia</th>
+            <th>Modalidades</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (grupo of grupos(); track grupo.id) {
+            <tr>
+              <td>
+                <strong>{{ grupo.nome }}</strong>
+              </td>
+              <td>{{ grupo.tamanho }} cotas</td>
+              <td>{{ grupo.valorCredito | currency: 'BRL' }}</td>
+              <td>
+                <span [class]="grupo.fundoDisponivel >= grupo.valorCredito ? 'badge badge-success' : 'badge badge-warning'">
+                  {{ grupo.fundoDisponivel | currency: 'BRL' }}
+                </span>
+              </td>
+              <td>{{ rotuloEstrategia(grupo.estrategiaAproximacao) }}</td>
+              <td>
+                <div class="badges-inline">
+                  @for (mod of grupo.modalidadesPermitidas; track mod) {
+                    <span class="badge badge-info">{{ mod }}</span>
+                  }
+                </div>
+              </td>
+              <td class="col-action">
+                <a class="btn btn-secondary btn-sm" [routerLink]="['/grupos', grupo.id]">
+                  Gerenciar →
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
