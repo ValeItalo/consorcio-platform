@@ -52,6 +52,9 @@ public class Grupo {
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
 
+    @Column(name = "sessao_id", nullable = false, length = 64, updatable = false)
+    private String sessaoId;
+
     @Version
     @Column(nullable = false)
     private Long versao;
@@ -68,6 +71,20 @@ public class Grupo {
             Set<ModalidadeContemplacao> modalidadesPermitidas,
             TipoEstrategiaAproximacao estrategiaAproximacao,
             Instant criadoEm) {
+        this(id, nome, tamanho, valorCredito, fundoDisponivel,
+                modalidadesPermitidas, estrategiaAproximacao, criadoEm, "default");
+    }
+
+    public Grupo(
+            UUID id,
+            String nome,
+            int tamanho,
+            BigDecimal valorCredito,
+            BigDecimal fundoDisponivel,
+            Set<ModalidadeContemplacao> modalidadesPermitidas,
+            TipoEstrategiaAproximacao estrategiaAproximacao,
+            Instant criadoEm,
+            String sessaoId) {
         this.id = id;
         this.nome = nome;
         this.tamanho = tamanho;
@@ -76,6 +93,7 @@ public class Grupo {
         this.modalidadesPermitidas = EnumSet.copyOf(modalidadesPermitidas);
         this.estrategiaAproximacao = estrategiaAproximacao;
         this.criadoEm = criadoEm;
+        this.sessaoId = sessaoId;
     }
 
     public void atualizarFundoDisponivel(BigDecimal novoFundo) {
@@ -116,6 +134,10 @@ public class Grupo {
 
     public Instant getCriadoEm() {
         return criadoEm;
+    }
+
+    public String getSessaoId() {
+        return sessaoId;
     }
 
     public Long getVersao() {

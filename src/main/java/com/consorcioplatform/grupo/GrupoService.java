@@ -1,7 +1,9 @@
 package com.consorcioplatform.grupo;
 
 import com.consorcioplatform.apuracao.dominio.TipoEstrategiaAproximacao;
+import com.consorcioplatform.comum.DemoDataSeeder;
 import com.consorcioplatform.comum.ErroApiException;
+import com.consorcioplatform.comum.SessaoContext;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.List;
@@ -14,10 +16,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class GrupoService {
 
     private final GrupoRepository grupoRepository;
+    private final DemoDataSeeder demoDataSeeder;
     private final Clock clock;
 
-    public GrupoService(GrupoRepository grupoRepository, Clock clock) {
+    public GrupoService(
+            GrupoRepository grupoRepository,
+            DemoDataSeeder demoDataSeeder,
+            Clock clock) {
         this.grupoRepository = grupoRepository;
+        this.demoDataSeeder = demoDataSeeder;
         this.clock = clock;
     }
 
@@ -35,7 +42,8 @@ public class GrupoService {
                 request.fundoDisponivel(),
                 request.modalidadesPermitidas(),
                 estrategia,
-                clock.instant()
+                clock.instant(),
+                SessaoContext.getSessaoId()
         );
         return GrupoResponse.de(grupoRepository.save(grupo));
     }
@@ -45,9 +53,11 @@ public class GrupoService {
         return GrupoResponse.de(carregarGrupo(id));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<GrupoResponse> listar() {
-        return grupoRepository.findAllByOrderByCriadoEmAsc().stream()
+        String sessaoId = SessaoContext.getSessaoId();
+        demoDataSeeder.garantirGrupoDemonstracao(sessaoId);
+        return grupoRepository.findBySessaoIdOrderByCriadoEmAsc(sessaoId).stream()
                 .map(GrupoResponse::de)
                 .toList();
     }
@@ -60,7 +70,7 @@ public class GrupoService {
     }
 
     public Grupo carregarGrupo(UUID id) {
-        return grupoRepository.findById(id)
+        return grupoRepository.findByIdAndSessaoId(id, SessaoContext.getSessaoId())
                 .orElseThrow(() -> new ErroApiException(
                         HttpStatus.NOT_FOUND, "GRUPO_NAO_ENCONTRADO", "Grupo não encontrado: " + id));
     }

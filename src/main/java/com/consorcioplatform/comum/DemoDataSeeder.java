@@ -13,14 +13,13 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
-@ConditionalOnProperty(name = "app.demo.seed", havingValue = "true")
 public class DemoDataSeeder implements ApplicationRunner {
 
     private static final List<String[]> PARTICIPANTES_DEMO = List.of(
@@ -39,20 +38,28 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final GrupoRepository grupoRepository;
     private final CotaRepository cotaRepository;
     private final Clock clock;
+    private final boolean seedHabilitado;
 
     public DemoDataSeeder(
             GrupoRepository grupoRepository,
             CotaRepository cotaRepository,
-            Clock clock) {
+            Clock clock,
+            @Value("${app.demo.seed:false}") boolean seedHabilitado) {
         this.grupoRepository = grupoRepository;
         this.cotaRepository = cotaRepository;
         this.clock = clock;
+        this.seedHabilitado = seedHabilitado;
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (grupoRepository.count() > 0) {
+        garantirGrupoDemonstracao(SessaoContext.SESSAO_PADRAO);
+    }
+
+    @Transactional
+    public void garantirGrupoDemonstracao(String sessaoId) {
+        if (!seedHabilitado || grupoRepository.existsBySessaoId(sessaoId)) {
             return;
         }
 
@@ -65,7 +72,8 @@ public class DemoDataSeeder implements ApplicationRunner {
                 new BigDecimal("15000.00"),
                 Set.of(ModalidadeContemplacao.SORTEIO),
                 TipoEstrategiaAproximacao.ALTERNADA_CIRCULAR,
-                clock.instant()
+                clock.instant(),
+                sessaoId
         );
         grupoRepository.save(grupoDemo);
 

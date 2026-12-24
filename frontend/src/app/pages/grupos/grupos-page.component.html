@@ -170,7 +170,9 @@
 
 <section class="card">
   @if (carregando()) {
-    <p class="muted">Carregando grupos...</p>
+    <p class="muted">
+      Conectando ao servidor e carregando grupos... (na primeira carga online pode levar alguns segundos).
+    </p>
   } @else if (grupos().length === 0) {
     <div class="empty-state">
       <h3>Nenhum grupo cadastrado ainda</h3>

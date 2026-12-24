@@ -1,0 +1,18 @@
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist/frontend/browser"
+
+# Proxy reverso da API na Netlify para o backend no Heroku.
+# Troque SEU-APP-HEROKU pelo nome real do seu app criado no Heroku.
+[[redirects]]
+  from = "/api/*"
+  to = "https://SEU-APP-HEROKU.herokuapp.com/api/:splat"
+  status = 200
+  force = true
+
+# Fallback SPA para rotas do Angular (/grupos, /grupos/:id)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
