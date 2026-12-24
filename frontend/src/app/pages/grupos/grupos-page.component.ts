@@ -35,7 +35,7 @@ export class GruposPageComponent implements OnInit {
   );
 
   nome = '';
-  tamanho = 500;
+  tamanho = 10;
   valorCredito = 5000;
   fundoDisponivel = 0;
   estrategiaAproximacao: TipoEstrategiaAproximacao = 'ALTERNADA_CIMA_PRIMEIRO';

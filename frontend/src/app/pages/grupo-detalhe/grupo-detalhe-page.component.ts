@@ -12,7 +12,7 @@ import {
 } from '../../models/consorcio.models';
 import { ConsorcioApiService } from '../../services/consorcio-api.service';
 
-type AbaAtiva = 'cotas' | 'apurar' | 'historico';
+type AbaAtiva = 'apurar' | 'historico' | 'cotas';
 
 @Component({
   selector: 'app-grupo-detalhe-page',
@@ -28,7 +28,7 @@ export class GrupoDetalhePageComponent implements OnInit {
   readonly grupo = signal<Grupo | null>(null);
   readonly cotas = signal<Cota[]>([]);
   readonly assembleias = signal<AssembleiaResumo[]>([]);
-  readonly abaAtiva = signal<AbaAtiva>('cotas');
+  readonly abaAtiva = signal<AbaAtiva>('apurar');
 
   readonly carregando = signal(false);
   readonly erro = signal<string | null>(null);
@@ -60,6 +60,7 @@ export class GrupoDetalhePageComponent implements OnInit {
 
   ngOnInit(): void {
     this.grupoId = this.route.snapshot.paramMap.get('id') ?? '';
+    this.gerarPremiosAleatorios();
     this.carregarTudo();
   }
 
@@ -84,7 +85,11 @@ export class GrupoDetalhePageComponent implements OnInit {
 
   carregarCotas(): void {
     this.api.listarCotas(this.grupoId).subscribe({
-      next: (lista) => this.cotas.set(lista),
+      next: (lista) => {
+        this.cotas.set(lista);
+        const maior = lista.reduce((max, c) => Math.max(max, c.numero), 0);
+        this.cotaNumero = maior + 1;
+      },
       error: (err) => this.erro.set(ConsorcioApiService.extrairMensagemErro(err)),
     });
   }
@@ -115,7 +120,7 @@ export class GrupoDetalhePageComponent implements OnInit {
       next: (atualizado) => {
         this.grupo.set(atualizado);
         this.novoFundo = atualizado.fundoDisponivel;
-        this.sucesso.set('Fundo disponível atualizado com sucesso.');
+        this.sucesso.set('Saldo do fundo comum atualizado com sucesso.');
         this.salvandoFundo.set(false);
       },
       error: (err) => {
@@ -174,6 +179,18 @@ export class GrupoDetalhePageComponent implements OnInit {
     });
   }
 
+  gerarPremiosAleatorios(): void {
+    const sortear5Digitos = () =>
+      Math.floor(Math.random() * 100000)
+        .toString()
+        .padStart(5, '0');
+    this.premio1 = sortear5Digitos();
+    this.premio2 = sortear5Digitos();
+    this.premio3 = sortear5Digitos();
+    this.premio4 = sortear5Digitos();
+    this.premio5 = sortear5Digitos();
+  }
+
   preencherExemploFS1(): void {
     this.premio1 = '54213';
     this.premio2 = '87610';
@@ -210,6 +227,7 @@ export class GrupoDetalhePageComponent implements OnInit {
               ? `Assembleia #${resultado.assembleia} apurada: cota #${resultado.cotaContemplada} contemplada!`
               : `Assembleia #${resultado.assembleia} apurada sem contemplação (${resultado.motivo}).`
           );
+          this.gerarPremiosAleatorios();
           this.carregarTudo();
         },
         error: (err) => {
@@ -219,11 +237,21 @@ export class GrupoDetalhePageComponent implements OnInit {
       });
   }
 
-  abrirAssembleia(numero: number): void {
+  auditarAssembleiaRecente(numero: number): void {
+    this.abaAtiva.set('historico');
+    this.abrirAssembleia(numero, true);
+  }
+
+  abrirAssembleia(numero: number, verificarImediatamente = false): void {
     this.erro.set(null);
     this.verificacao.set(null);
     this.api.buscarAssembleia(this.grupoId, numero).subscribe({
-      next: (detalhe) => this.assembleiaSelecionada.set(detalhe),
+      next: (detalhe) => {
+        this.assembleiaSelecionada.set(detalhe);
+        if (verificarImediatamente) {
+          this.verificarReprodutibilidade(numero);
+        }
+      },
       error: (err) => this.erro.set(ConsorcioApiService.extrairMensagemErro(err)),
     });
   }
@@ -241,5 +269,11 @@ export class GrupoDetalhePageComponent implements OnInit {
         this.verificando.set(false);
       },
     });
+  }
+
+  classeCartaoCota(cota: Cota): string {
+    if (cota.contemplada) return 'cota-chip contemplada';
+    if (cota.situacao === 'INADIMPLENTE') return 'cota-chip inadimplente';
+    return 'cota-chip apta';
   }
 }

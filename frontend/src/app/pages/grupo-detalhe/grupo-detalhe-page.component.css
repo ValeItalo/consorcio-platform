@@ -141,3 +141,54 @@
   grid-template-columns: 1fr;
   gap: 18px;
 }
+
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cotas-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.cota-chip {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cota-chip.apta {
+  border-left: 4px solid var(--accent);
+}
+
+.cota-chip.inadimplente {
+  border-left: 4px solid var(--danger);
+  opacity: 0.85;
+}
+
+.cota-chip.contemplada {
+  border-left: 4px solid var(--info);
+  background: var(--info-soft);
+}
+
+.cota-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cota-chip-name {
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

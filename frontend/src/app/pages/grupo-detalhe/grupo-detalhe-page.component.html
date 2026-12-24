@@ -55,13 +55,6 @@
   <nav class="tabs">
     <button
       class="tab"
-      [class.active]="abaAtiva() === 'cotas'"
-      (click)="selecionarAba('cotas')"
-    >
-      Cotas ({{ cotas().length }})
-    </button>
-    <button
-      class="tab"
       [class.active]="abaAtiva() === 'apurar'"
       (click)="selecionarAba('apurar')"
     >
@@ -74,128 +67,66 @@
     >
       Histórico &amp; Auditoria ({{ assembleias().length }})
     </button>
+    <button
+      class="tab"
+      [class.active]="abaAtiva() === 'cotas'"
+      (click)="selecionarAba('cotas')"
+    >
+      Cotas ({{ cotas().length }}/{{ g.tamanho }})
+    </button>
   </nav>
 
-  @if (abaAtiva() === 'cotas') {
-    <section class="card section-gap">
-      <h2>Cadastrar Cota</h2>
-      <form (ngSubmit)="cadastrarCota()">
-        <div class="form-grid">
-          <div class="field">
-            <label for="cotaNumero">Número (1 a {{ g.tamanho }})</label>
-            <input
-              id="cotaNumero"
-              name="cotaNumero"
-              type="number"
-              min="1"
-              [max]="g.tamanho"
-              [(ngModel)]="cotaNumero"
-              required
-            />
+  @if (abaAtiva() === 'apurar') {
+    @if (cotas().length > 0 && cotas().length <= 20) {
+      <section class="card section-gap">
+        <div class="section-head">
+          <div>
+            <h2>Participantes do Grupo</h2>
+            <p class="muted">
+              Verde: apta ao sorteio · Vermelho: inadimplente (pulada na aproximação) · Azul: já contemplada.
+            </p>
           </div>
-          <div class="field">
-            <label for="consorciadoNome">Nome do consorciado</label>
-            <input
-              id="consorciadoNome"
-              name="consorciadoNome"
-              type="text"
-              [(ngModel)]="consorciadoNome"
-              placeholder="Ex.: Maria Silva"
-              maxlength="120"
-              required
-            />
-          </div>
-          <div class="field">
-            <label for="consorciadoEmail">E-mail (opcional)</label>
-            <input
-              id="consorciadoEmail"
-              name="consorciadoEmail"
-              type="email"
-              [(ngModel)]="consorciadoEmail"
-              placeholder="maria@exemplo.com"
-            />
-          </div>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="salvandoCota()">
-            {{ salvandoCota() ? 'Cadastrando...' : '+ Cadastrar cota' }}
+          <button type="button" class="btn btn-secondary btn-sm" (click)="selecionarAba('cotas')">
+            Gerenciar cotas
           </button>
         </div>
-      </form>
-    </section>
 
-    <section class="card">
-      <h2>Cotas Cadastradas</h2>
-      @if (cotas().length === 0) {
-        <p class="muted">Nenhuma cota cadastrada neste grupo ainda.</p>
-      } @else {
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Nº</th>
-                <th>Consorciado</th>
-                <th>Situação</th>
-                <th>Contemplação</th>
-                <th>Crédito</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (cota of cotas(); track cota.numero) {
-                <tr>
-                  <td class="mono"><strong>#{{ cota.numero }}</strong></td>
-                  <td>
-                    <div>{{ cota.consorciado.nome }}</div>
-                    @if (cota.consorciado.email) {
-                      <small class="muted">{{ cota.consorciado.email }}</small>
-                    }
-                  </td>
-                  <td>
-                    <span [class]="cota.situacao === 'ADIMPLENTE' ? 'badge badge-success' : 'badge badge-danger'">
-                      {{ cota.situacao }}
-                    </span>
-                  </td>
-                  <td>
-                    @if (cota.contemplada) {
-                      <span class="badge badge-info">
-                        Contemplada (Ass. #{{ cota.contempladaNaAssembleia }})
-                      </span>
-                    } @else {
-                      <span class="muted">Não contemplada</span>
-                    }
-                  </td>
-                  <td>
-                    <span class="badge badge-neutral">
-                      {{ cota.creditoLiberado ? 'Liberado' : 'Não liberado' }}
-                    </span>
-                  </td>
-                  <td class="col-action">
-                    <button class="btn btn-secondary btn-sm" (click)="alternarSituacao(cota)">
-                      Marcar {{ cota.situacao === 'ADIMPLENTE' ? 'Inadimplente' : 'Adimplente' }}
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+        <div class="cotas-board">
+          @for (cota of cotas(); track cota.numero) {
+            <div [class]="classeCartaoCota(cota)">
+              <div class="cota-chip-top">
+                <strong class="mono">#{{ cota.numero }}</strong>
+                @if (cota.contemplada) {
+                  <span class="badge badge-info">Ass. #{{ cota.contempladaNaAssembleia }}</span>
+                } @else if (cota.situacao === 'INADIMPLENTE') {
+                  <span class="badge badge-danger">Inadimplente</span>
+                } @else {
+                  <span class="badge badge-success">Apta</span>
+                }
+              </div>
+              <div class="cota-chip-name">{{ cota.consorciado.nome }}</div>
+            </div>
+          }
         </div>
-      }
-    </section>
-  }
+      </section>
+    }
 
-  @if (abaAtiva() === 'apurar') {
     <section class="card section-gap">
       <div class="section-head">
         <div>
-          <h2>Nova Apuração por Sorteio (Loteria Federal)</h2>
+          <h2>Simular Apuração por Sorteio (Loteria Federal)</h2>
           <p class="muted">
-            Informe manualmente os 5 prêmios (5 dígitos cada). O registro gravado é imutável e auditável.
+            Gere 5 prêmios aleatórios ou digite manualmente. A apuração é determinística e grava snapshot imutável para auditoria.
           </p>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" (click)="preencherExemploFS1()">
-          Preencher exemplo FS1
-        </button>
+        <div class="head-actions">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="gerarPremiosAleatorios()">
+            Sortear prêmios aleatórios
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="preencherExemploFS1()">
+            Exemplo FS1
+          </button>
+        </div>
       </div>
 
       <form (ngSubmit)="apurarSorteio()">
@@ -248,7 +179,7 @@
 
         <div class="form-actions">
           <button type="submit" class="btn btn-primary" [disabled]="apurando()">
-            {{ apurando() ? 'Apurando...' : 'Apurar assembleia' }}
+            {{ apurando() ? 'Apurando...' : 'Realizar sorteio da assembleia' }}
           </button>
         </div>
       </form>
@@ -256,7 +187,16 @@
 
     @if (ultimaApuracao(); as res) {
       <section class="card">
-        <h2>Resultado da Assembleia #{{ res.assembleia }}</h2>
+        <div class="section-head">
+          <h2>Resultado da Assembleia #{{ res.assembleia }}</h2>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="auditarAssembleiaRecente(res.assembleia)"
+          >
+            Auditar e verificar reprodutibilidade →
+          </button>
+        </div>
         <div class="result-summary">
           <div class="result-item">
             <span class="muted">Resultado</span>
@@ -315,7 +255,7 @@
       <section class="card">
         <h2>Assembleias Gravadas</h2>
         @if (assembleias().length === 0) {
-          <p class="muted">Nenhuma assembleia apurada ainda.</p>
+          <p class="muted">Nenhuma assembleia apurada ainda. Vá para a aba "Apurar Sorteio" para realizar a primeira.</p>
         } @else {
           <div class="table-wrap">
             <table>
@@ -427,5 +367,113 @@
         </section>
       }
     </div>
+  }
+
+  @if (abaAtiva() === 'cotas') {
+    <section class="card section-gap">
+      <h2>Cadastrar Nova Cota</h2>
+      <form (ngSubmit)="cadastrarCota()">
+        <div class="form-grid">
+          <div class="field">
+            <label for="cotaNumero">Número (1 a {{ g.tamanho }})</label>
+            <input
+              id="cotaNumero"
+              name="cotaNumero"
+              type="number"
+              min="1"
+              [max]="g.tamanho"
+              [(ngModel)]="cotaNumero"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="consorciadoNome">Nome do consorciado</label>
+            <input
+              id="consorciadoNome"
+              name="consorciadoNome"
+              type="text"
+              [(ngModel)]="consorciadoNome"
+              placeholder="Ex.: Maria Silva"
+              maxlength="120"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="consorciadoEmail">E-mail (opcional)</label>
+            <input
+              id="consorciadoEmail"
+              name="consorciadoEmail"
+              type="email"
+              [(ngModel)]="consorciadoEmail"
+              placeholder="maria@exemplo.com"
+            />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="salvandoCota()">
+            {{ salvandoCota() ? 'Cadastrando...' : '+ Cadastrar cota' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Cotas Cadastradas</h2>
+      @if (cotas().length === 0) {
+        <p class="muted">Nenhuma cota cadastrada neste grupo ainda.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nº</th>
+                <th>Consorciado</th>
+                <th>Situação</th>
+                <th>Contemplação</th>
+                <th>Crédito</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cota of cotas(); track cota.numero) {
+                <tr>
+                  <td class="mono"><strong>#{{ cota.numero }}</strong></td>
+                  <td>
+                    <div>{{ cota.consorciado.nome }}</div>
+                    @if (cota.consorciado.email) {
+                      <small class="muted">{{ cota.consorciado.email }}</small>
+                    }
+                  </td>
+                  <td>
+                    <span [class]="cota.situacao === 'ADIMPLENTE' ? 'badge badge-success' : 'badge badge-danger'">
+                      {{ cota.situacao }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (cota.contemplada) {
+                      <span class="badge badge-info">
+                        Contemplada (Ass. #{{ cota.contempladaNaAssembleia }})
+                      </span>
+                    } @else {
+                      <span class="muted">Não contemplada</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="badge badge-neutral">
+                      {{ cota.creditoLiberado ? 'Liberado' : 'Não liberado' }}
+                    </span>
+                  </td>
+                  <td class="col-action">
+                    <button class="btn btn-secondary btn-sm" (click)="alternarSituacao(cota)">
+                      Marcar {{ cota.situacao === 'ADIMPLENTE' ? 'Inadimplente' : 'Adimplente' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
   }
 }

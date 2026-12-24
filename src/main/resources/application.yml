@@ -15,3 +15,7 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+
+app:
+  demo:
+    seed: true
